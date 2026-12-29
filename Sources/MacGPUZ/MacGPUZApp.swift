@@ -74,7 +74,7 @@ struct MainWindow: View {
                             Text(SpecSheetBuilder.build(gpu, system: model.snapshot.system)[.name].value ?? "Unknown card").tag(Optional(gpu.id))
                         }
                     }
-                    .labelsHidden().frame(maxWidth: 300)
+                    .labelsHidden().fixedSize()
                 }
                 Spacer()
                 Button("Close") { NSApp.keyWindow?.performClose(nil) }.keyboardShortcut(.cancelAction)

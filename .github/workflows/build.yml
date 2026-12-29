@@ -28,6 +28,7 @@ jobs:
       - name: Report on this machine
         run: dist/MacGPU-Z.app/Contents/MacOS/MacGPU-Z --report txt
       - run: ./scripts/screenshots.sh
+      # Lets screenshots be reviewed where artifact downloads are blocked.
       - name: Print screenshots to the log
         if: always()
         run: |

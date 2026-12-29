@@ -133,7 +133,7 @@ struct SensorsTab: View {
                 Sparkline(values: model.history.series(kind).suffix(Layout.graphSamples),
                           range: kind.unit == "%" ? 0...100 : statistics.minimum...max(statistics.maximum, statistics.minimum),
                           capacity: Layout.graphSamples)
-                    .frame(width: 150, height: 25)
+                    .frame(width: 145, height: 25)
             }
         } else {
             GridRow {
