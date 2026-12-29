@@ -3,7 +3,16 @@
 A small native utility that shows what macOS knows about the AMD or NVIDIA graphics card in an Intel Mac: identity, PCIe link, driver, Metal support, load, temperature, clocks, power and fan speed.
 
 - macOS 26 Tahoe, Intel (x86_64). Swift and SwiftUI, with no third-party dependencies, background services or network access. **Lookup** opens a web page in your browser, and only when you press it.
-- Every value shows where it came from. Black means it was read from this Mac, blue means it is the published specification for that exact model, and a dash means macOS does not provide it.
+- Every value shows where it came from. Values read from this Mac use the normal text colour, published specifications for that exact model are blue, and a dash means the value is not available.
+
+| Graphics Card (sample data) | Sensors (sample data) |
+|---|---|
+| ![Graphics Card tab showing a sample RTX A2000](docs/images/sample-nvidia-graphics.jpg) | ![Sensors tab showing a sample Radeon](docs/images/sample-amd-sensors.jpg) |
+
+## Test status of v0.1.0
+
+- Checked on a GitHub runner with macOS 26.7.3 (25G342) on Intel: unit tests, app launch, all four tabs, dark mode, reports, and live PCI, Metal and driver reads from the runner's virtual GPU.
+- **Not yet checked on a real AMD or NVIDIA card.** GitHub's Macs have none. Parsing for those cards is tested against sample data only.
 
 ## What to expect from your card
 
