@@ -1,0 +1,45 @@
+name: Build and test
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  intel:
+    name: macOS 26 Intel
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Describe the runner
+        run: |
+          sw_vers; uname -m; swift --version
+          system_profiler SPDisplaysDataType
+      - name: Test
+        run: swift test
+      - name: Build the app
+        run: ./scripts/build_app.sh
+      - name: Build the optional kext
+        run: |
+          ./scripts/build_kext.sh
+          nm -u dist/MacGPUZProbe.kext/Contents/MacOS/MacGPUZProbe
+          kmutil libraries -p dist/MacGPUZProbe.kext
+      - name: Report on this machine
+        run: dist/MacGPU-Z.app/Contents/MacOS/MacGPU-Z --report txt
+      - name: Take screenshots
+        run: ./scripts/screenshots.sh
+      - name: Package
+        if: always()
+        run: |
+          cd dist
+          for bundle in MacGPU-Z.app MacGPUZProbe.kext; do [ -d "$bundle" ] && ditto -c -k --keepParent "$bundle" "$bundle.zip"; done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MacGPU-Z
+          path: |
+            dist/*.zip
+            dist/screenshots

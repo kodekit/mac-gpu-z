@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key><string>com.kodekit.MacGPUZProbe</string>
+    <key>CFBundleExecutable</key><string>MacGPUZProbe</string>
+    <key>CFBundleName</key><string>MacGPUZProbe</string>
+    <key>CFBundlePackageType</key><string>KEXT</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleShortVersionString</key><string>VERSION</string>
+    <key>CFBundleVersion</key><string>VERSION</string>
+    <key>LSMinimumSystemVersion</key><string>26.0</string>
+    <key>OSBundleLibraries</key>
+    <dict>
+        <key>com.apple.iokit.IOPCIFamily</key><string>2.9</string>
+        <key>com.apple.kpi.iokit</key><string>20.0</string>
+        <key>com.apple.kpi.libkern</key><string>20.0</string>
+    </dict>
+    <key>IOKitPersonalities</key>
+    <dict>
+        <key>NVIDIA display controllers</key>
+        <dict>
+            <key>CFBundleIdentifier</key><string>com.kodekit.MacGPUZProbe</string>
+            <key>IOClass</key><string>MacGPUZProbe</string>
+            <key>IOProviderClass</key><string>IOPCIDevice</string>
+            <!-- A private match category lets a real graphics driver attach alongside the probe. -->
+            <key>IOMatchCategory</key><string>MacGPUZProbe</string>
+            <key>IOPCIMatch</key><string>0x000010de&amp;0x0000ffff</string>
+            <key>IOPCIClassMatch</key><string>0x03000000&amp;0xff000000</string>
+        </dict>
+    </dict>
+</dict>
+</plist>
