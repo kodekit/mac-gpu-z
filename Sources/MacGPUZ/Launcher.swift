@@ -3,6 +3,7 @@ import GPUCore
 
 /// `MacGPU-Z --report txt|csv|json` prints a report and exits; anything else opens the window.
 /// `--sample nvidia|amd|dual` replaces the detected hardware with labelled sample data.
+/// `--tab name` opens on that tab and `--dark` forces dark mode, both for screenshots.
 @main
 enum Launcher {
     static func main() {

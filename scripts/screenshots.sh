@@ -33,10 +33,6 @@ sleep 5; before=$(ps -o time= -p $pid); sleep 20; after=$(ps -o time= -p $pid)
 echo "CPU time over 20 s of sampling: $before to $after"
 kill $pid; wait $pid 2>/dev/null || true
 
-if [ -n "${CI:-}" ]; then   # changes a system setting, so only on a throwaway runner
-    defaults write -g AppleInterfaceStyle Dark
-    capture sample-dual-dark --sample dual
-    capture sample-amd-sensors-dark --sample amd --tab sensors
-    defaults delete -g AppleInterfaceStyle
-fi
+capture sample-dual-dark --sample dual --dark
+capture sample-amd-sensors-dark --sample amd --tab sensors --dark
 "$app" --sample amd --capture "$PWD/$out/app-screenshot-command.png"
