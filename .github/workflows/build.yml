@@ -28,6 +28,14 @@ jobs:
       - name: Report on this machine
         run: dist/MacGPU-Z.app/Contents/MacOS/MacGPU-Z --report txt
       - run: ./scripts/screenshots.sh
+      - name: Print screenshots to the log
+        if: always()
+        run: |
+          cd dist/screenshots
+          for f in *.png; do
+            sips -s format jpeg -s formatOptions 80 "$f" --out /tmp/shot.jpg >/dev/null
+            echo "SHOT-BEGIN $f"; base64 -b 4000 -i /tmp/shot.jpg; echo "SHOT-END"
+          done
       - run: ditto -c -k --keepParent dist/MacGPU-Z.app dist/MacGPU-Z.zip
       - uses: actions/upload-artifact@v6
         if: always()
