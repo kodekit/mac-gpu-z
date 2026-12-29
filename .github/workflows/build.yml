@@ -8,38 +8,47 @@ permissions:
   contents: read
 
 jobs:
-  intel:
-    name: macOS 26 Intel
+  test:
     runs-on: macos-26-intel
-    timeout-minutes: 30
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
+      - run: swift test
+
+  app:
+    runs-on: macos-26-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
       - name: Describe the runner
         run: |
           sw_vers; uname -m; swift --version
           system_profiler SPDisplaysDataType
-      - name: Test
-        run: swift test
-      - name: Build the app
-        run: ./scripts/build_app.sh
-      - name: Build the optional kext
-        run: |
-          ./scripts/build_kext.sh
-          nm -u dist/MacGPUZProbe.kext/Contents/MacOS/MacGPUZProbe
-          kmutil libraries -p dist/MacGPUZProbe.kext
+      - run: ./scripts/build_app.sh
       - name: Report on this machine
         run: dist/MacGPU-Z.app/Contents/MacOS/MacGPU-Z --report txt
-      - name: Take screenshots
-        run: ./scripts/screenshots.sh
-      - name: Package
-        if: always()
-        run: |
-          cd dist
-          for bundle in MacGPU-Z.app MacGPUZProbe.kext; do [ -d "$bundle" ] && ditto -c -k --keepParent "$bundle" "$bundle.zip"; done
-      - uses: actions/upload-artifact@v4
+      - run: ./scripts/screenshots.sh
+      - run: ditto -c -k --keepParent dist/MacGPU-Z.app dist/MacGPU-Z.zip
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: MacGPU-Z
           path: |
-            dist/*.zip
+            dist/MacGPU-Z.zip
             dist/screenshots
+
+  kext:
+    runs-on: macos-26-intel
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - run: ./scripts/build_kext.sh
+      - name: Check that every symbol resolves against this macOS
+        run: |
+          nm -u dist/MacGPUZProbe.kext/Contents/MacOS/MacGPUZProbe
+          kmutil libraries -p dist/MacGPUZProbe.kext
+      - run: ditto -c -k --keepParent dist/MacGPUZProbe.kext dist/MacGPUZProbe.zip
+      - uses: actions/upload-artifact@v6
+        with:
+          name: MacGPUZProbe
+          path: dist/MacGPUZProbe.zip

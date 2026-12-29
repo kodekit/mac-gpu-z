@@ -7,7 +7,8 @@ app="dist/MacGPU-Z.app"
 
 swift build -c release --arch x86_64
 rm -rf "$app"
-mkdir -p "$app/Contents/MacOS"
+mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+cp THIRD_PARTY_NOTICES.md "$app/Contents/Resources/"
 cp "$(swift build -c release --arch x86_64 --show-bin-path)/MacGPUZ" "$app/Contents/MacOS/MacGPU-Z"
 cat > "$app/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
