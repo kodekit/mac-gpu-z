@@ -130,7 +130,7 @@ public enum SpecSheetBuilder {
                        note: metal == nil ? noDriver : "Part of the Metal 3 GPU family."),
             Capability(group: .graphics, name: "Tessellation", supported: metal?.families.contains("Mac 2") ?? false,
                        note: metal == nil ? noDriver : "Part of the Mac 2 GPU family."),
-            Capability(group: .graphics, name: "Compute Shaders", supported: metal != nil, note: metal == nil ? noDriver : "Available on every Metal device."),
+            Capability(group: .graphics, name: "Compute", supported: metal != nil, note: metal == nil ? noDriver : "Available on every Metal device."),
         ]
         for codec in ["H.264", "HEVC", "VP9", "AV1"] {
             result.append(Capability(group: .video, name: codec, supported: metal != nil && system.hardwareDecoders[codec] == true,

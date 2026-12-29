@@ -112,7 +112,7 @@ import Testing
 @Suite struct ReportTests {
     private func report(_ sample: SampleData) -> Report {
         Report(version: "test", sheet: SpecSheetBuilder.build(sample.gpus[0], system: sample.system), system: sample.system,
-               sample: SensorSources.sample(sample.sources), isSampleData: true)
+               sample: SensorSources.sample(sample.sources(for: sample.gpus[0])), isSampleData: true)
     }
 
     @Test func marksSampleAndMissingData() throws {
@@ -136,8 +136,12 @@ import Testing
     @Test func scansThisMac() {
         let system = SystemInfo.current()
         #expect(system.osVersion.hasPrefix("26."))
+        #expect(!system.osBuild.isEmpty)
         for gpu in HardwareScanner.scan() {
-            #expect(SpecSheetBuilder.build(gpu, system: system)[.name].value != nil)
+            let sheet = SpecSheetBuilder.build(gpu, system: system)
+            #expect(sheet[.name].value != nil)
+            // Metal cannot work without a driver, so the two findings must agree.
+            if gpu.pci != nil, gpu.metal != nil { #expect(sheet[.driver].value != nil) }
         }
     }
 }

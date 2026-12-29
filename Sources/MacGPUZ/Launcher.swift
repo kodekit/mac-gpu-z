@@ -2,7 +2,7 @@ import Foundation
 import GPUCore
 
 /// `MacGPU-Z --report txt|csv|json` prints a report and exits; anything else opens the window.
-/// `--sample nvidia|amd` replaces the detected hardware with labelled sample data.
+/// `--sample nvidia|amd|dual` replaces the detected hardware with labelled sample data.
 @main
 enum Launcher {
     static func main() {
@@ -52,6 +52,6 @@ struct Snapshot {
     }
 
     func sources(for gpu: GPURecord) -> [SensorSource] {
-        sample?.sources ?? SensorSources.all(for: gpu, among: gpus)
+        sample?.sources(for: gpu) ?? SensorSources.all(for: gpu, among: gpus)
     }
 }

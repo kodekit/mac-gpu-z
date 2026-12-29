@@ -31,6 +31,7 @@ struct MacGPUZApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationDidFinishLaunching(_ notification: Notification) { NSApp.activate() }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 
@@ -80,7 +81,8 @@ struct MainWindow: View {
             }
         }
         .padding([.horizontal, .bottom], 16).padding(.top, 6)
-        .frame(width: 620, height: 690)
+        .frame(width: 620, height: 660)
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         .toolbar {
             ToolbarItemGroup {
                 Button("Screenshot", systemImage: "camera", action: model.saveScreenshot).help("Save a picture of this window")

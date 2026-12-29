@@ -3,7 +3,7 @@ import Foundation
 /// Made-up machines for interface work and tests on Macs without a supported card. They run through
 /// the same parsing as real hardware, and the app labels them as sample data wherever they appear.
 public enum SampleData: String, CaseIterable, Sendable {
-    case nvidia, amd
+    case nvidia, amd, dual
 
     public var system: SystemInfo {
         SystemInfo(osVersion: "26.7.3", osBuild: "25G342", model: "MacPro7,1", cpu: "Sample Intel CPU", architecture: "x86_64",
@@ -12,6 +12,7 @@ public enum SampleData: String, CaseIterable, Sendable {
 
     public var gpus: [GPURecord] {
         switch self {
+        case .dual: return Self.nvidia.gpus + Self.amd.gpus
         case .nvidia:
             // An RTX A2000 as macOS 26 sees it: enumerated on the PCI bus, with no driver attached.
             let properties = Self.pci(vendor: 0x10de, device: 0x2531, subvendor: 0x10de, subdevice: 0x151d, revision: 0xa1,
@@ -33,7 +34,8 @@ public enum SampleData: String, CaseIterable, Sendable {
         }
     }
 
-    public var sources: [SensorSource] { self == .amd ? [SampleSensorSource()] : [] }
+    /// Like the real thing, only the card with a driver reports sensors.
+    public func sources(for gpu: GPURecord) -> [SensorSource] { gpu.driver == nil ? [] : [SampleSensorSource()] }
 
     private static func pci(vendor: UInt32, device: UInt32, subvendor: UInt32, subdevice: UInt32, revision: UInt32,
                             capability: Int, status: Int, classCode: UInt32 = 0x030000) -> [String: Any] {
@@ -54,7 +56,7 @@ final class SampleSensorSource: SensorSource {
         let load = 50 + 38 * sin(step / 9) + 8 * sin(step / 2.3)
         return DriverSensorSource.parse([
             "Device Utilization %": load, "Temperature(C)": 52 + load / 5, "Core Clock(MHz)": 900 + load * 13,
-            "Memory Clock(MHz)": 1000, "Total Power(W)": 40 + load * 2.1, "Fan Speed(RPM)": 700 + load * 9,
+            "Memory Clock(MHz)": 2000, "Total Power(W)": 40 + load * 2.1, "Fan Speed(RPM)": 700 + load * 9,
             "Fan Speed(%)": 20 + load / 4, "vramUsedBytes": (3000 + load * 20) * 1_048_576,
             "vramFreeBytes": (13384 - load * 20) * 1_048_576,
         ])

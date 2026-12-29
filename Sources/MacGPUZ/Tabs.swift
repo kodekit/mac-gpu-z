@@ -49,7 +49,7 @@ struct CardTab: View {
 
     private func clocks(_ title: String, _ core: Field, _ memory: Field, _ boost: Field?) -> some View {
         HStack(spacing: 6) {
-            FieldBox(title, core)
+            FieldBox(title, core).frame(width: Layout.columnWidth)
             FieldBox("Memory", memory, labelWidth: 52)
             FieldBox("Boost", boost ?? .missing("macOS reports one live GPU clock, which already includes boost."), labelWidth: 40)
         }
@@ -107,16 +107,16 @@ struct SensorsTab: View {
                 .font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary).padding(.bottom, 4)
                 ForEach(visible) { kind in
                     Divider()
-                    reading(kind).frame(height: 38)
+                    reading(kind).frame(height: 33)
                 }
             }
             .font(.system(size: 12).monospacedDigit())
             Spacer(minLength: 0)
             if model.history.statistics.isEmpty {
                 Text(model.gpu?.driver == nil
-                     ? "No sensors are available because macOS has no driver for this card. For NVIDIA Pascal and Turing cards, the optional MacGPUZProbe extension can add temperature."
+                     ? "macOS has no driver for this card, so nothing reports its sensors. The optional MacGPUZProbe extension can add temperature on NVIDIA Pascal and Turing cards."
                      : "The driver for this card is not reporting any sensors.")
-                    .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
+                    .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
         }
     }
@@ -125,19 +125,19 @@ struct SensorsTab: View {
         if let statistics = model.history.statistics[kind] {
             let current = model.latest?.values[kind]
             GridRow {
-                Text(kind.rawValue).help("Source: \(model.latest?.origins[kind] ?? "none")")
+                Text(kind.rawValue).frame(width: 150, alignment: .leading).help("Source: \(model.latest?.origins[kind] ?? "none")")
                 Text(current.map(kind.format) ?? "—").fontWeight(.semibold)
                 Text(kind.format(statistics.minimum))
                 Text(kind.format(statistics.maximum))
                 Text(kind.format(statistics.average))
-                Sparkline(values: model.history.series(kind),
+                Sparkline(values: model.history.series(kind).suffix(Layout.graphSamples),
                           range: kind.unit == "%" ? 0...100 : statistics.minimum...max(statistics.maximum, statistics.minimum),
-                          capacity: model.history.capacity)
-                    .frame(width: 150, height: 28)
+                          capacity: Layout.graphSamples)
+                    .frame(width: 150, height: 25)
             }
         } else {
             GridRow {
-                Text(kind.rawValue).foregroundStyle(.secondary)
+                Text(kind.rawValue).foregroundStyle(.secondary).frame(width: 150, alignment: .leading)
                 Text("Not available").foregroundStyle(.tertiary).gridCellColumns(5).frame(maxWidth: .infinity, alignment: .leading)
             }
             .help(kind.unavailableReason)

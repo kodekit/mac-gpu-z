@@ -53,8 +53,12 @@ jobs:
       - run: ./scripts/build_kext.sh
       - name: Check that every symbol resolves against this macOS
         run: |
-          nm -u dist/MacGPUZProbe.kext/Contents/MacOS/MacGPUZProbe
-          kmutil libraries -p dist/MacGPUZProbe.kext
+          nm -u dist/MacGPUZProbe.kext/Contents/MacOS/MacGPUZProbe | sort -u > needed.txt
+          kmutil libraries -p dist/MacGPUZProbe.kext > libraries.txt
+          grep -oE '_[A-Za-z0-9_]+ in /System' libraries.txt | sed 's/ in .*//' | sort -u > found.txt
+          echo "Needed $(wc -l < needed.txt), found $(wc -l < found.txt)"
+          missing=$(comm -23 needed.txt found.txt)
+          [ -z "$missing" ] || { echo "Unresolved: $missing"; exit 1; }
       - run: ditto -c -k --keepParent dist/MacGPUZProbe.kext dist/MacGPUZProbe.zip
       - uses: actions/upload-artifact@v6
         with:

@@ -4,6 +4,8 @@ import SwiftUI
 enum Layout {
     static let labelWidth: CGFloat = 96
     static let rowSpacing: CGFloat = 5
+    static let columnWidth: CGFloat = 291
+    static let graphSamples = 120
 }
 
 /// A label and its value. Published specifications are blue-grey; values read from this Mac are not.
@@ -43,7 +45,8 @@ struct CapabilityMark: View {
         HStack(spacing: 5) {
             Image(systemName: capability.supported == true ? "checkmark.circle.fill" : "xmark.circle.fill")
                 .foregroundStyle(.white, capability.supported == true ? Color.green : Color.gray)
-            Text(capability.name).foregroundStyle(capability.supported == true ? .primary : .secondary)
+            Text(capability.name).lineLimit(1).minimumScaleFactor(0.85)
+                .foregroundStyle(capability.supported == true ? .primary : .secondary)
         }
         .font(.system(size: 12)).help(capability.note)
         .accessibilityElement(children: .ignore)
@@ -56,21 +59,24 @@ struct CapabilityRows: View {
     let capabilities: [Capability]
 
     var body: some View {
-        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 7) {
+        VStack(spacing: 7) {
             ForEach(Capability.Group.allCases, id: \.self) { group in
-                GridRow {
-                    Text(group.rawValue).font(.system(size: 12)).frame(width: Layout.labelWidth - 4, alignment: .trailing)
-                    ForEach(capabilities.filter { $0.group == group }) { CapabilityMark(capability: $0) }
+                let members = capabilities.filter { $0.group == group }
+                HStack(spacing: 6) {
+                    Text(group.rawValue).font(.system(size: 12)).frame(width: Layout.labelWidth, alignment: .trailing)
+                    ForEach(0..<4, id: \.self) { column in
+                        Group { if column < members.count { CapabilityMark(capability: members[column]) } else { Color.clear } }
+                            .frame(maxWidth: .infinity, maxHeight: 16, alignment: .leading)
+                    }
                 }
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
 /// A thin line graph. Missing samples leave gaps.
 struct Sparkline: View {
-    let values: [Double?]
+    let values: ArraySlice<Double?>
     let range: ClosedRange<Double>
     let capacity: Int
 

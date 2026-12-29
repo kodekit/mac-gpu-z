@@ -25,6 +25,10 @@ enum Registry {
         return id
     }
 
+    static func className(of entry: io_object_t) -> String {
+        IOObjectCopyClass(entry)?.takeRetainedValue() as String? ?? "Unknown"
+    }
+
     static func property(_ key: String, of entry: io_registry_entry_t) -> Any? {
         IORegistryEntryCreateCFProperty(entry, key as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
     }

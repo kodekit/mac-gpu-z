@@ -34,9 +34,10 @@ public enum HardwareScanner {
     private static func attach(_ accelerator: io_service_t, to records: inout [GPURecord]) {
         let parents = Registry.ancestors(of: accelerator, conformingTo: "IOPCIDevice").map(\.id)
         guard let index = records.firstIndex(where: { parents.contains($0.id) }) else { return }
-        if let bundleID = Registry.property("CFBundleIdentifier", of: accelerator) as? String {
-            records[index].driver = DriverInfo(bundleID: bundleID, version: kextVersion(bundleID))
-        }
+        // An accelerator service means a driver is running, even if it does not name its bundle.
+        let bundleID = Registry.property("CFBundleIdentifier", of: accelerator) as? String
+        records[index].driver = DriverInfo(bundleID: bundleID ?? Registry.className(of: accelerator),
+                                           version: bundleID.flatMap(kextVersion))
         records[index].driverVRAMBytes = PCIInfo.integer(Registry.property("VRAM,totalMB", of: accelerator))
             .map { UInt64($0) << 20 }
     }
