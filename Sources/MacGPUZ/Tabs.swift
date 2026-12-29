@@ -98,13 +98,9 @@ struct SensorsTab: View {
                     Button("Stop Logging", role: .destructive, action: model.stopLogging)
                 }
             }
-            Grid(alignment: .trailing, horizontalSpacing: 10, verticalSpacing: 0) {
-                GridRow {
-                    Text("Sensor").gridColumnAlignment(.leading)
-                    ForEach(["Current", "Min", "Max", "Average"], id: \.self) { Text($0) }
-                    Text("History").gridColumnAlignment(.leading)
-                }
-                .font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary).padding(.bottom, 4)
+            VStack(spacing: 0) {
+                row(Text("Sensor"), ["Current", "Min", "Max", "Average"].map { Text($0) }, Text("History"))
+                    .font(.system(size: 11, weight: .medium)).foregroundStyle(.secondary).padding(.bottom, 4)
                 ForEach(visible) { kind in
                     Divider()
                     reading(kind).frame(height: 33)
@@ -121,24 +117,30 @@ struct SensorsTab: View {
         }
     }
 
+    /// Fixed column widths keep the table steady and cheap to update while values change.
+    private func row(_ name: Text, _ values: [Text], _ history: some View) -> some View {
+        HStack(spacing: 8) {
+            name.frame(width: 140, alignment: .leading)
+            ForEach(values.indices, id: \.self) { values[$0].frame(width: 68, alignment: .trailing) }
+            history.frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
     @ViewBuilder private func reading(_ kind: SensorKind) -> some View {
         if let statistics = model.history.statistics[kind] {
             let current = model.latest?.values[kind]
-            GridRow {
-                Text(kind.rawValue).frame(width: 150, alignment: .leading).help("Source: \(model.latest?.origins[kind] ?? "none")")
-                Text(current.map(kind.format) ?? "—").fontWeight(.semibold)
-                Text(kind.format(statistics.minimum))
-                Text(kind.format(statistics.maximum))
-                Text(kind.format(statistics.average))
+            row(Text(kind.rawValue),
+                [Text(current.map(kind.format) ?? "—").fontWeight(.semibold), Text(kind.format(statistics.minimum)),
+                 Text(kind.format(statistics.maximum)), Text(kind.format(statistics.average))],
                 Sparkline(values: model.history.series(kind).suffix(Layout.graphSamples),
-                          range: kind.unit == "%" ? 0...100 : statistics.minimum...max(statistics.maximum, statistics.minimum),
-                          capacity: Layout.graphSamples)
-                    .frame(width: 145, height: 25)
-            }
+                          range: kind.unit == "%" ? 0...100 : statistics.minimum...statistics.maximum,
+                          capacity: Layout.graphSamples).frame(height: 25))
+                .help("Source: \(model.latest?.origins[kind] ?? "none")")
         } else {
-            GridRow {
-                Text(kind.rawValue).foregroundStyle(.secondary).frame(width: 150, alignment: .leading)
-                Text("Not available").foregroundStyle(.tertiary).gridCellColumns(5).frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 8) {
+                Text(kind.rawValue).foregroundStyle(.secondary).frame(width: 140, alignment: .leading)
+                Text("Not available").foregroundStyle(.tertiary)
+                Spacer()
             }
             .help(kind.unavailableReason)
         }
@@ -196,14 +198,16 @@ struct AdvancedTab: View {
 struct ValidationTab: View {
     let model: AppModel
     @State private var format = Report.Format.txt
+    /// Generated on demand, not on every sensor tick, so it stays still while being read or selected.
+    @State private var report = ""
 
     var body: some View {
-        let report = model.report(format)
         VStack(spacing: 10) {
             HStack {
                 Picker("Format", selection: $format) { ForEach(Report.Format.allCases) { Text($0.rawValue).tag($0) } }
                     .pickerStyle(.segmented).fixedSize()
                 Spacer()
+                Button("Refresh", action: generate).help("Update the sensor readings in this report")
                 Button("Copy", action: model.copyReport).help("Copy the text report")
                 ShareLink("Share", item: report)
                 Button("Export…") { model.exportReport(format) }.buttonStyle(.borderedProminent)
@@ -217,5 +221,10 @@ struct ValidationTab: View {
             Text("Reports stay on this Mac unless you share them. They contain no serial numbers.")
                 .font(.system(size: 11)).foregroundStyle(.secondary)
         }
+        .onAppear(perform: generate)
+        .onChange(of: format, generate)
+        .onChange(of: model.selectedID, generate)
     }
+
+    private func generate() { report = model.report(format) }
 }
